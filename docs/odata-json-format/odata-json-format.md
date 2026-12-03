@@ -3311,15 +3311,16 @@ and MUST conform to [payload ordering constraints](#PayloadOrderingConstraints).
 The value of `body` can be `null`, which is
 equivalent to not specifying the `body` name/value pair.
 
-For media type `application/json` or one of its subtypes,
-optionally with format parameters, the value of `body` is JSON.
+A request payload of content type `application/json` or one of its subtypes,
+optionally with format parameters, or of top-level type `text`, for example
+`text/plain`, MAY be specified by giving the `body` property the payload's value.
 
-For media types of top-level type `text`, for example
-`text/plain`, the value of `body` is a string
-containing the value of the request body.
-
-For all other media types the value of `body` is a string
-containing the base64url-encoded value of the request body.
+Regardless of content type the request payload MAY be content-encoded
+like in [OData-Protocol, example 112](https://docs.oasis-open.org/odata/odata/v4.02/odata-v4.02-part1-protocol.html#batchRequest) and the `body` property given
+the encoded octet-stream value in base64url encoding. In such a case if the content type
+meets the requirements of the previous paragraph, a `content-encoding` header MUST be present,
+possibly with the value `identity`, in order to distinguish it from the previous paragraph's
+case and indicate that the value of `body` is a base64url-encoded string.
 
 A `body` MUST NOT be specified if the `method` is `get` or `delete`.
 
@@ -3342,8 +3343,7 @@ of English descriptions inside `<>` brackets and
 `OData-Version` headers are omitted.
 
 The update stream property request shows how content-encoding of HTTP payloads can be applied
-to the value of a request or response body before base64url encoding for content types
-other than `application/json` and `text`. Compare this with [OData-Protocol, example 112](https://docs.oasis-open.org/odata/odata/v4.02/odata-v4.02-part1-protocol.html#batchRequest).
+to the value of a request or response body before base64url encoding.
 ```json
 POST /service/$batch HTTP/1.1
 Host: host
