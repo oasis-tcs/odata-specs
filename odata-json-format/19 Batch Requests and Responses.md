@@ -120,17 +120,16 @@ and MUST conform to [payload ordering constraints](#PayloadOrderingConstraints).
 The value of `body` can be `null`, which is
 equivalent to not specifying the `body` name/value pair.
 
-For media type `application/json` or one of its subtypes,
-optionally with format parameters, the value of `body` is JSON.
+A request payload of content type `application/json` or one of its subtypes,
+optionally with format parameters, or of top-level type `text`, for example
+`text/plain`, MAY be specified by giving the `body` property the payload's value.
 
-For media types of top-level type `text`, for example
-`text/plain`, the value of `body` is a string
-containing the value of the request body.
-
-For all other media types the value of `body` is a string
-containing the base64url-encoded value of the request body. In this case
-the body content can be compressed or chunked if this is correctly
-reflected in the `Transfer-Encoding` header.
+Regardless of content type the request payload MAY be content-encoded
+like in [OData-Protocol, example #OData-Protocol#batchRequest] and the `body` property given
+the encoded octet-stream value in base64url encoding. In such a case if the content type
+meets the requirements of the previous paragraph, a `content-encoding` header MUST be present,
+possibly with the value `identity`, in order to distinguish it from the previous paragraph's
+case and indicate that the value of `body` is a base64url-encoded string.
 
 A `body` MUST NOT be specified if the `method` is `get` or `delete`.
 
@@ -145,11 +144,15 @@ the following individual requests in the order listed
   2. An atomicity group that contains the following requests:
      - Insert entity
      - Update entity
+     - Update stream property of entity
   3. A second query request
 
 Note: For brevity, in the example, request bodies are excluded in favor
 of English descriptions inside `<>` brackets and
 `OData-Version` headers are omitted.
+
+The update stream property request shows how content-encoding of HTTP payloads can be applied
+to the value of a request or response body before base64url encoding.
 ```json
 POST /service/$batch HTTP/1.1
 Host: host
@@ -178,12 +181,24 @@ Content-Length: ###
     {
       "id": "2",
       "atomicityGroup": "group1",
+      "dependsOn": [ "0" ],
+      "method": "put",
+      "url": "/service/Customers('ALFKI')/Image",
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-encoding": "gzip"
+      },
+      "body": <gzipped JPEG image in base64url encoding>
+    },
+    {
+      "id": "3",
+      "atomicityGroup": "group1",
       "method": "post",
       "url": "/service/Customers",
       "body": <JSON representation of a new Customer entity>
     },
     {
-      "id": "3",
+      "id": "4",
       "dependsOn": [ "group1" ],
       "method": "get",
       "url": "/service/Products"
